@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#762F45">
+
+    <title>SAHAAYA | Your Voice, Your Independence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="brand">
+            <div class="brand-mark">S</div>
+            <div>
+                <h1>SAHAAYA</h1>
+                <p>Your Voice, Your Independence</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span class="status-dot"></span>
+            Here to help
+        </div>
+    </header>
+
+    <main>
+
+        <!-- WELCOME AND VOICE ASSISTANT -->
+        <section class="welcome hero-card">
+
+            <div class="hero-content">
+                <span class="eyebrow">A LITTLE HELP, A LOT OF INDEPENDENCE</span>
+
+                <h2>Hello! How can I help you today?</h2>
+
+                <p>
+                    Your personal voice companion.
+                    Just speak naturally, and I'll help you.
+                </p>
+
+                <div class="language-control">
+                    <label for="language">Your language</label>
+
+                    <select id="language">
+                        <option value="en-IN">English</option>
+                        <option value="kn-IN">Kannada</option>
+                        <option value="hi-IN">Hindi</option>
+                        <option value="ta-IN">Tamil</option>
+                        <option value="te-IN">Telugu</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="voice-area">
+                <div class="voice-decoration"></div>
+
+                <button id="micButton"
+                        class="mic-button"
+                        onclick="startListening()"
+                        aria-label="Start voice assistant">
+                    <span>🎙️</span>
+                </button>
+
+                <h3>Talk to Sahaaya</h3>
+
+                <p id="status" aria-live="polite">
+                    Tap the microphone to speak
+                </p>
+
+                <span class="voice-hint">
+                    I'm listening whenever you need me.
+                </span>
+            </div>
+
+        </section>
+
+
+        <!-- CONVERSATION -->
+        <section class="conversation-section">
+
+            <div class="section-heading">
+                <span class="section-kicker">YOUR CONVERSATION</span>
+                <h2>Let's talk</h2>
+            </div>
+
+            <div class="conversation-grid">
+
+                <div class="conversation-card">
+                    <div class="card-icon">💬</div>
+                    <h3>You said</h3>
+                    <p id="userText">
+                        Your speech will appear here.
+                    </p>
+                </div>
+
+                <div class="conversation-card response-card">
+                    <div class="card-icon">🤍</div>
+                    <h3>Sahaaya responds</h3>
+                    <p id="assistantText" aria-live="polite">
+                        I'm ready to help you!
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SERVICES -->
+        <section class="services-section">
+
+            <div class="section-heading">
+                <span class="section-kicker">EVERYDAY ASSISTANCE</span>
+                <h2>How can I help you?</h2>
+                <p>Choose a service or simply tell me what you need.</p>
+            </div>
+
+            <div class="services">
+
+                <div class="service service-card"
+                onclick="callCaregiver()">
+                    <div class="service-icon">📞</div>
+                    <h3>Call Assistance</h3>
+                    <p>Get help with making calls.</p>
+                </div>
+
+                <div class="service service-card"
+                     onclick="openReminders()">
+                    <div class="service-icon">⏰</div>
+                    <h3>Reminders</h3>
+                    <p>Keep track of important things.</p>
+                </div>
+
+                <div class="service service-card"
+                onclick="openReadMessages()">
+                    <div class="service-icon">💌</div>
+                    <h3>Read Messages</h3>
+                    <p>Listen to your messages.</p>
+                </div>
+
+                <div class="service service-card"
+                onclick="openDoctorAppointments()">
+                    <div class="service-icon">🏥</div>
+                    <h3>Doctor Appointments</h3>
+                    <p>Get help with appointments.</p>
+                </div>
+
+            </div>
+        </section>
+        <section id="doctorAppointmentsPanel" class="caregiver-section" style="display:none;">
+
+    <div class="section-heading">
+        <span class="section-kicker">HEALTH ASSISTANCE</span>
+        <h2>Doctor Appointments</h2>
+        <p>Save and manage your doctor appointments.</p>
+    </div>
+
+    <div class="caregiver-card">
+
+        <div class="form-field">
+            <label>Doctor's Name</label>
+            <input type="text" id="doctorName" placeholder="Enter doctor's name">
+        </div>
+
+        <div class="form-field">
+            <label>Hospital / Clinic</label>
+            <input type="text" id="hospitalName" placeholder="Enter hospital name">
+        </div>
+
+        <div class="form-field">
+            <label>Appointment Date</label>
+            <input type="date" id="appointmentDate">
+        </div>
+
+        <div class="form-field">
+            <label>Appointment Time</label>
+            <input type="time" id="appointmentTime">
+        </div>
+
+        <div class="form-field">
+            <label>Reason for Visit</label>
+            <input type="text" id="appointmentReason" placeholder="Enter reason">
+        </div>
+
+        <button class="primary-button" onclick="saveDoctorAppointment()">
+            Save Appointment
+        </button>
+
+        <div id="appointmentList"></div>
+
+    </div>
+</section>
+        
+
+        <section id="remindersPanel" class="caregiver-section">
+    <div class="section-heading">
+        <span class="section-kicker">EVERYDAY ASSISTANCE</span>
+        <h2>My Reminders</h2>
+        <p>Manage your important reminders.</p>
+    </div>
+
+    <div class="caregiver-card">
+        <div class="form-field">
+            <label for="reminderTitle">Reminder</label>
+            <input id="reminderTitle" type="text" placeholder="e.g. Take medicine">
+        </div>
+
+        <div class="form-field">
+            <label for="reminderTime">Date and time</label>
+            <input id="reminderTime" type="datetime-local">
+        </div>
+
+        <div class="form-field">
+            <label for="reminderCategory">Category</label>
+            <select id="reminderCategory">
+                <option value="Medicine">Medicine</option>
+                <option value="Appointment">Appointment</option>
+                <option value="Personal">Personal</option>
+                <option value="General">General</option>
+            </select>
+        </div>
+
+        <button class="primary-button" onclick="addReminder()">
+            Save Reminder
+        </button>
+
+        <div id="reminderList"></div>
+    </div>
+</section>
+<section id="readMessagesPanel" class="caregiver-section" style="display:none;">
+    <div class="section-heading">
+        <span class="section-kicker">VOICE ASSISTANCE</span>
+        <h2>My Messages</h2>
+        <p>Listen to your sample messages.</p>
+    </div>
+
+    <div class="caregiver-card">
+        <div id="sampleMessageList"></div>
+        <button class="primary-button" onclick="readAllMessages()">
+            Read My Messages
+        </button>
+    </div>
+</section>
+
+<section id="remindersPanel" class="caregiver-section">
+
+
+        <!-- EMERGENCY SOS -->
+        <section class="emergency-section">
+
+            <div class="emergency-content">
+                <span class="section-kicker">HELP WHEN IT MATTERS</span>
+
+                <h2>🚨 Emergency SOS</h2>
+
+                <p>
+                    Need urgent assistance?
+                    Sahaaya is here to help you.
+                </p>
+
+                <button id="sosButton"
+                        class="sos-button"
+                        onclick="triggerSOS()">
+                    🚨 Get Emergency Help
+                </button>
+            </div>
+
+            <div id="sosMessage" class="sos-message" aria-live="polite">
+                Emergency assistance will appear here.
+            </div>
+
+        </section>
+
+
+        <!-- CAREGIVER -->
+        <section class="caregiver-section">
+
+            <div class="section-heading">
+                <span class="section-kicker">YOUR TRUSTED SUPPORT</span>
+                <h2>🤍 My Caregiver</h2>
+                <p>
+                    Save someone you trust for emergency assistance.
+                </p>
+            </div>
+
+            <div class="caregiver-card">
+
+                <div class="caregiver-fields">
+
+                    <div class="form-field">
+                        <label for="caregiverName">Caregiver name</label>
+                        <input type="text"
+                               id="caregiverName"
+                               placeholder="Enter full name">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="caregiverPhone">Phone number</label>
+                        <input type="tel"
+                               id="caregiverPhone"
+                               placeholder="Enter phone number">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="caregiverRelation">Relationship</label>
+                        <input type="text"
+                               id="caregiverRelation"
+                               placeholder="Daughter, Son, Friend...">
+                    </div>
+
+                </div>
+
+                <button class="primary-button"
+                        onclick="saveCaregiver()">
+                    Save Caregiver
+                </button>
+
+                <div id="caregiverDetails" class="caregiver-details"
+                     aria-live="polite">
+                    No caregiver saved yet.
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <h2>SAHAAYA</h2>
+        <p>Your Voice. Your Independence. Your Companion.</p>
+        <span>Designed with care for everyone. ♥</span>
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,604 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+    --burgundy: #762F45;
+    --burgundy-dark: #572132;
+    --burgundy-light: #F2E4E7;
+    --ivory: #F8F4ED;
+    --white: #FFFDFA;
+    --beige: #E9DCCB;
+    --brown: #46332F;
+    --muted: #83736B;
+    --border: #E8DDD1;
+    --blush: #F6E9E7;
+    --shadow: 0 12px 35px rgba(75, 43, 39, 0.07);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--brown);
+    line-height: 1.6;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 6%;
+}
+
+/* HEADER */
+
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-mark {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--burgundy);
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+}
+
+.brand h1 {
+    color: var(--burgundy);
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    letter-spacing: 2px;
+    line-height: 1.2;
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.2px;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border-radius: 30px;
+    background: #F0E8DB;
+    color: var(--burgundy-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #5D9669;
+}
+
+/* HERO */
+
+.hero-card {
+    margin: 38px 0;
+    padding: 55px 6%;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 35px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: linear-gradient(120deg, #F0E4D6, #FFFAF4 70%);
+    box-shadow: var(--shadow);
+}
+
+.eyebrow, .section-kicker {
+    color: var(--burgundy);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero-content h2 {
+    max-width: 570px;
+    margin: 17px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 49px);
+    line-height: 1.2;
+    color: var(--burgundy-dark);
+}
+
+.hero-content > p {
+    max-width: 440px;
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.language-control {
+    margin-top: 27px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 240px;
+}
+
+.language-control label,
+.form-field label {
+    color: var(--brown);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.language-control select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--burgundy-dark);
+    outline-color: var(--burgundy);
+}
+
+/* MICROPHONE */
+
+.voice-area {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    padding: 25px;
+    overflow: hidden;
+    border: 1px solid #EAD9D5;
+    border-radius: 23px;
+    background: rgba(255, 253, 250, 0.8);
+    text-align: center;
+}
+
+.voice-decoration {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 1px solid #EAD5D2;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.mic-button {
+    z-index: 1;
+    width: 112px;
+    height: 112px;
+    border: 8px solid #F0E2E1;
+    border-radius: 50%;
+    background: var(--burgundy);
+    color: white;
+    font-size: 39px;
+    box-shadow: 0 9px 25px rgba(118, 47, 69, 0.25);
+}
+
+.mic-button:hover {
+    transform: scale(1.06);
+    background: var(--burgundy-dark);
+}
+
+.mic-button:active {
+    transform: scale(0.96);
+}
+
+.voice-area h3 {
+    z-index: 1;
+    margin-top: 22px;
+    color: var(--burgundy-dark);
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+}
+
+#status {
+    z-index: 1;
+    margin-top: 7px;
+    color: var(--burgundy);
+    font-weight: 600;
+}
+
+.voice-hint {
+    z-index: 1;
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    margin-bottom: 23px;
+}
+
+.section-heading h2 {
+    margin-top: 7px;
+    color: var(--burgundy-dark);
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+}
+
+.section-heading > p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* CONVERSATION */
+
+.conversation-section,
+.services-section,
+.emergency-section,
+.caregiver-section {
+    margin: 55px 0;
+}
+
+.conversation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.conversation-card {
+    min-height: 155px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.response-card {
+    background: #F4E9E9;
+}
+
+.card-icon {
+    font-size: 24px;
+}
+
+.conversation-card h3 {
+    margin: 9px 0;
+    color: var(--burgundy);
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
+.conversation-card p {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+/* SERVICES */
+
+.services {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.service-card {
+    min-height: 175px;
+    padding: 23px 18px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(75, 43, 39, 0.12);
+}
+
+.service-icon {
+    display: grid;
+    place-items: center;
+    width: 51px;
+    height: 51px;
+    border-radius: 15px;
+    background: var(--burgundy-light);
+    font-size: 25px;
+}
+
+.service-card h3 {
+    margin-top: 16px;
+    color: var(--burgundy-dark);
+    font-size: 16px;
+}
+
+.service-card p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* EMERGENCY */
+
+.emergency-section {
+    padding: 37px;
+    border: 1px solid #E9C9C8;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #F5E5E2, #FFF9F3);
+}
+
+.emergency-section h2 {
+    margin: 12px 0;
+    color: #8C2935;
+    font-family: 'Playfair Display', serif;
+    font-size: 31px;
+}
+
+.emergency-section > div > p {
+    margin-bottom: 21px;
+    color: var(--muted);
+}
+
+.sos-button {
+    padding: 15px 25px;
+    border: none;
+    border-radius: 11px;
+    background: #9A2938;
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.sos-button:hover {
+    background: #761C2C;
+    transform: translateY(-2px);
+}
+
+.sos-message {
+    margin-top: 22px;
+    padding: 17px;
+    border: 1px solid #E9CFCA;
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--brown);
+    overflow-wrap: anywhere;
+}
+
+/* CAREGIVER */
+
+.caregiver-card {
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.caregiver-fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #FFFCF8;
+    color: var(--brown);
+    outline-color: var(--burgundy);
+}
+
+.form-field input:focus {
+    border-color: var(--burgundy);
+}
+
+.primary-button {
+    margin-top: 22px;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 10px;
+    background: var(--burgundy);
+    color: white;
+    font-weight: 700;
+}
+
+.primary-button:hover {
+    background: var(--burgundy-dark);
+}
+
+.caregiver-details {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--ivory);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+.main-footer {
+    margin-top: 65px;
+    padding: 35px 10px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.main-footer h2 {
+    color: var(--burgundy);
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 3px;
+}
+
+.main-footer p {
+    margin: 7px 0;
+    color: var(--brown);
+}
+
+.main-footer span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ACCESSIBILITY AND RESPONSIVE */
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 3px solid #B77B8A;
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .hero-card {
+        grid-template-columns: 1fr;
+        padding: 38px 6%;
+    }
+
+    .services {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .caregiver-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-container {
+        padding: 0 5%;
+    }
+
+    .main-header {
+        gap: 12px;
+    }
+
+    .brand h1 {
+        font-size: 22px;
+    }
+
+    .brand p {
+        font-size: 9px;
+    }
+
+    .header-status {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .hero-card {
+        margin: 22px 0;
+        padding: 30px 20px;
+    }
+
+    .hero-content h2 {
+        font-size: 34px;
+    }
+
+    .voice-area {
+        min-height: 280px;
+    }
+
+    .conversation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .services {
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+    }
+
+    .service-card {
+        min-height: 160px;
+        padding: 17px 13px;
+    }
+
+    .service-card h3 {
+        font-size: 14px;
+    }
+
+    .emergency-section {
+        padding: 24px 19px;
+    }
+
+    .caregiver-card {
+        padding: 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+#doctorAppointmentsPanel {
+    display: none;
+    margin-top: 20px;
+    padding: 25px;
+    scroll-margin-top: 30px;
+}
+
+#doctorAppointmentsPanel .caregiver-card {
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+#appointmentList {
+    margin-top: 25px;
+}
+.service.service-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 12px;
+}
+
+.service.service-card h3,
+.service.service-card p {
+    margin: 0;
+    text-align: left;
+}
