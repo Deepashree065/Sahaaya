@@ -73,6 +73,10 @@ async function startListening() {
                 document.getElementById("status").innerText =
                     "Detected language: " + data.language_code;
 
+                if (activeCheckinId !== null) {
+                    respondToCheckin();
+                }
+
                 processCommand(data.transcript, data.language_code);
 
             } catch (error) {
@@ -1006,6 +1010,9 @@ document.addEventListener("DOMContentLoaded", function() {
     checkDueReminders();
 
     setInterval(checkDueReminders, 10000);
+
+    pollCheckin();
+    setInterval(pollCheckin, 30000);
 });
 
 let speechQueue = Promise.resolve();
@@ -1195,5 +1202,59 @@ async function readAllMessages() {
 
         // Small pause between messages
         await new Promise(resolve => setTimeout(resolve, 700));
+    }
+}
+
+
+/* =====================================
+   11. DAILY CHECK-IN
+===================================== */
+let activeCheckinId = null;
+
+const CHECKIN_PROMPTS = {
+    "en-IN": "Good morning! How are you today? Please tap the button or say you are fine.",
+    "hi-IN": "नमस्ते! आप आज कैसे हैं? कृपया बटन दबाएं या बताएं कि आप ठीक हैं।",
+    "kn-IN": "ನಮಸ್ಕಾರ! ನೀವು ಇಂದು ಹೇಗಿದ್ದೀರಿ? ದಯವಿಟ್ಟು ಬಟನ್ ಒತ್ತಿ ಅಥವಾ ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಿ ಎಂದು ಹೇಳಿ.",
+    "ta-IN": "வணக்கம்! இன்று நீங்கள் எப்படி இருக்கிறீர்கள்? பொத்தானை அழுத்தவும் அல்லது நலமாக இருப்பதாகச் சொல்லுங்கள்.",
+    "te-IN": "నమస్కారం! మీరు ఈ రోజు ఎలా ఉన్నారు? దయచేసి బటన్ నొక్కండి లేదా మీరు బాగున్నారని చెప్పండి."
+};
+
+async function pollCheckin() {
+    if (activeCheckinId !== null) return;   // already showing one
+
+    try {
+        const response = await fetch("/api/checkin/pending");
+        const data = await response.json();
+
+        if (!data.pending) return;
+
+        activeCheckinId = data.id;
+        document.getElementById("checkinCard").style.display = "block";
+        document.getElementById("checkinCard").scrollIntoView({ behavior: "smooth" });
+
+        const language = document.getElementById("language").value || "en-IN";
+        speakResponse(CHECKIN_PROMPTS[language] || CHECKIN_PROMPTS["en-IN"], language);
+
+    } catch (error) {
+        console.error("Check-in poll error:", error);
+    }
+}
+
+async function respondToCheckin() {
+    if (activeCheckinId === null) return;
+
+    const id = activeCheckinId;
+    activeCheckinId = null;
+    document.getElementById("checkinCard").style.display = "none";
+
+    try {
+        await fetch("/api/checkin/respond", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: id })
+        });
+    } catch (error) {
+        console.error("Check-in respond error:", error);
+        activeCheckinId = id;   // retry on next poll
     }
 }
