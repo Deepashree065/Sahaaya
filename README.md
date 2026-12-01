@@ -127,3 +127,12 @@ GitHub: https://github.com/Deepashree065/Sahaaya
 ---
 
 SAHAAYA – Making everyday life simpler through voice and technology.
+## Daily Check-in (Inactivity Alert)
+Every day at 9 AM (IST) Sahaaya asks "How are you today?" in the selected language.
+The user taps **I'm fine** or replies by voice. If there is no response within 30 minutes,
+an alert is recorded for the caregiver (`caregiver_alerts` table; SMS hook in `notify_caregiver()`).
+
+Settings (optional, in `.env`): `CHECKIN_HOUR=9`, `CHECKIN_GRACE_MINUTES=30`.
+Demo: `curl -X POST http://127.0.0.1:5000/api/checkin/test`
+
+**Limitations:** the page must be open to speak the prompt; alerts are stored and printed, not yet sent as real SMS.
