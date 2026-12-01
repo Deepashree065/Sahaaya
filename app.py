@@ -2,6 +2,9 @@ from flask import Flask, render_template, request, jsonify
 import sqlite3
 from datetime import datetime
 import os
+import logging
+from datetime import timedelta
+from apscheduler.schedulers.background import BackgroundScheduler
 from dotenv import load_dotenv
 from sarvamai import SarvamAI
 load_dotenv()
@@ -77,7 +80,7 @@ def get_db_connection():
     return conn
 
 
-# Cr@app.route("/api/transliterate-name", methods=["POST"])
+@app.route("/api/transliterate-name", methods=["POST"])
 def transliterate_name():
     data = request.get_json(silent=True) or {}
 
@@ -159,6 +162,22 @@ def init_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS checkins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            responded_at TEXT
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS caregiver_alerts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -231,7 +250,6 @@ def get_reminders():
     conn.close()
 
     return jsonify([dict(row) for row in rows])
-# Save doctor appointment
 @app.route("/api/appointments", methods=["POST"])
 def save_appointment():
     data = request.get_json(silent=True) or {}
@@ -244,6 +262,12 @@ def save_appointment():
 
     if not doctor or not appointment_date or not appointment_time:
         return jsonify({"error": "Doctor, date and time are required"}), 400
+
+    try:
+        datetime.strptime(appointment_date, "%Y-%m-%d")
+        datetime.strptime(appointment_time, "%H:%M")
+    except ValueError:
+        return jsonify({"error": "Invalid appointment date or time"}), 400
 
     conn = get_db_connection()
 
@@ -268,9 +292,6 @@ def save_appointment():
         "message": "Appointment saved successfully!",
         "id": appointment_id
     }), 201
-
-
-# Get saved doctor appointments
 @app.route("/api/appointments", methods=["GET"])
 def get_appointments():
     conn = get_db_connection()
@@ -329,64 +350,109 @@ def save_caregiver():
     }), 201
 
 
+# =====================================
+# DAILY INACTIVITY CHECK-IN
+# =====================================
+CHECKIN_HOUR = int(os.getenv("CHECKIN_HOUR", "9"))        # daily check-in time (24h, IST)
+CHECKIN_GRACE_MINUTES = int(os.getenv("CHECKIN_GRACE_MINUTES", "30"))
+
+
+def notify_caregiver(message):
+    """Record the alert. Replace the print with a real SMS call later
+    (Twilio / Fast2SMS). Keep API keys in .env."""
+    conn = get_db_connection()
+    conn.execute(
+        "INSERT INTO caregiver_alerts (message, created_at) VALUES (?, ?)",
+        (message, datetime.now().isoformat())
+    )
+    conn.commit()
+    conn.close()
+    print("CAREGIVER ALERT:", message)
+
+
+def create_checkin():
+    conn = get_db_connection()
+    conn.execute(
+        "INSERT INTO checkins (created_at) VALUES (?)",
+        (datetime.now().isoformat(),)
+    )
+    conn.commit()
+    conn.close()
+
+
+def check_missed_checkins():
+    conn = get_db_connection()
+    cutoff = (datetime.now() - timedelta(minutes=CHECKIN_GRACE_MINUTES)).isoformat()
+    rows = conn.execute(
+        "SELECT id FROM checkins WHERE status = 'pending' AND created_at < ?",
+        (cutoff,)
+    ).fetchall()
+
+    for row in rows:
+        conn.execute("UPDATE checkins SET status = 'missed' WHERE id = ?", (row["id"],))
+        conn.commit()
+        notify_caregiver("Sahaaya: no response to today's check-in. Please call to check on them.")
+
+    conn.close()
+
+
+@app.route("/api/checkin/pending", methods=["GET"])
+def checkin_pending():
+    conn = get_db_connection()
+    row = conn.execute(
+        "SELECT id FROM checkins WHERE status = 'pending' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    conn.close()
+    return jsonify({"pending": row is not None, "id": row["id"] if row else None})
+
+
+@app.route("/api/checkin/respond", methods=["POST"])
+def checkin_respond():
+    data = request.get_json(silent=True) or {}
+    checkin_id = data.get("id")
+
+    if not isinstance(checkin_id, int):
+        return jsonify({"error": "Invalid check-in id"}), 400
+
+    conn = get_db_connection()
+    conn.execute(
+        "UPDATE checkins SET status = 'responded', responded_at = ? "
+        "WHERE id = ? AND status = 'pending'",
+        (datetime.now().isoformat(), checkin_id)
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/checkin/test", methods=["POST"])
+def checkin_test():
+    """Demo helper: create a check-in right now."""
+    create_checkin()
+    return jsonify({"message": "Test check-in created"}), 201
+
+
+@app.route("/api/alerts", methods=["GET"])
+def get_alerts():
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT message, created_at FROM caregiver_alerts ORDER BY id DESC LIMIT 10"
+    ).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
 init_db()
+
+# Start scheduler once (skip the reloader's parent process)
+if os.environ.get("WERKZEUG_RUN_MAIN") == "true" or not app.debug:
+    scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
+    scheduler.add_job(create_checkin, "cron", hour=CHECKIN_HOUR, minute=0,
+                      id="daily_checkin", replace_existing=True)
+    scheduler.add_job(check_missed_checkins, "interval", minutes=1,
+                      id="missed_checkins", replace_existing=True)
+    scheduler.start()
 
 
 if __name__ == "__main__":
     app.run(debug=True)
-@app.route("/api/appointments", methods=["POST"])
-def save_appointment():
-    data = request.get_json(silent=True) or {}
-
-    doctor = data.get("doctor", "").strip()
-    hospital = data.get("hospital", "").strip()
-    appointment_date = data.get("date", "").strip()
-    appointment_time = data.get("time", "").strip()
-    reason = data.get("reason", "").strip()
-
-    if not doctor or not appointment_date or not appointment_time:
-        return jsonify({"error": "Doctor, date and time are required"}), 400
-
-    try:
-        datetime.strptime(appointment_date, "%Y-%m-%d")
-        datetime.strptime(appointment_time, "%H:%M")
-    except ValueError:
-        return jsonify({"error": "Invalid appointment date or time"}), 400
-
-    conn = get_db_connection()
-
-    cursor = conn.execute("""
-        INSERT INTO appointments
-        (doctor, hospital, appointment_date, appointment_time, reason, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, (
-        doctor,
-        hospital,
-        appointment_date,
-        appointment_time,
-        reason,
-        datetime.now().isoformat()
-    ))
-
-    appointment_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
-
-    return jsonify({
-        "message": "Appointment saved successfully!",
-        "id": appointment_id
-    }), 201
-@app.route("/api/appointments", methods=["GET"])
-def get_appointments():
-    conn = get_db_connection()
-
-    rows = conn.execute("""
-        SELECT id, doctor, hospital, appointment_date,
-               appointment_time, reason
-        FROM appointments
-        ORDER BY appointment_date ASC, appointment_time ASC
-    """).fetchall()
-
-    conn.close()
-
-    return jsonify([dict(row) for row in rows])
