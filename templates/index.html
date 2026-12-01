@@ -33,6 +33,17 @@
 
     <main>
 
+        <!-- DAILY CHECK-IN (shown only when a check-in is pending) -->
+        <section id="checkinCard" class="caregiver-section" style="display:none;" role="alert">
+            <div class="caregiver-card" style="text-align:center;">
+                <h2 id="checkinTitle">How are you today?</h2>
+                <p id="checkinText">Please tap the button, or tap the microphone and say you are fine.</p>
+                <button class="primary-button" style="font-size:1.6rem;padding:1rem 2rem;"
+                        onclick="respondToCheckin()">I'm fine 👍</button>
+            </div>
+        </section>
+
+
         <!-- WELCOME AND VOICE ASSISTANT -->
         <section class="welcome hero-card">
 
